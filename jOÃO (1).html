@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Bank | Dashboard</title>
+    <style>
+        /* --- VARIÁVEIS DE COR E RESET --- */
+        :root {
+            --bg-body: #0f172a;
+            /* Azul muito escuro */
+            --bg-card: #1e293b;
+            /* Azul acinzentado */
+            --text-main: #f8fafc;
+            /* Branco gelo */
+            --text-muted: #94a3b8;
+            /* Cinza claro */
+            --accent-green: #10b981;
+            /* Verde Neon */
+            --accent-red: #ef4444;
+            /* Vermelho Neon */
+            --primary: #6366f1;
+            /* Roxo Indigo */
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- LAYOUT PRINCIPAL (GRID) --- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            /* Duas colunas iguais */
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--bg-card);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+        }
+
+        /* Se a tela for pequena, vira uma coluna só */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- COLUNA ESQUERDA: CONTROLES --- */
+        .painel-controle {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Cartão de Saldo */
+        .card-saldo {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            text-align: center;
+        }
+
+        .card-saldo span {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-saldo strong {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        /* Área de Input */
+        .input-area {
+            position: relative;
+        }
+
+        .input-area input {
+            width: 100%;
+            background-color: var(--bg-body);
+            border: 2px solid var(--border);
+            color: var(--text-main);
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-area input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Botões Paralelos */
+        .botoes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            /* Lado a lado */
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            color: #fff;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-add {
+            background-color: var(--accent-green);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-sub {
+            background-color: var(--accent-red);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Mensagem de Feedback */
+        #feedback {
+            text-align: center;
+            font-size: 0.9rem;
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        /* --- COLUNA DIREITA: LOG (EXTRATO) --- */
+        .painel-log {
+            background-color: var(--bg-body);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            max-height: 500px;
+        }
+
+        .painel-log h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .lista-logs {
+            flex: 1;
+            overflow-y: auto;
+            /* Barra de rolagem se encher */
+            padding-right: 5px;
+        }
+
+        /* Estilizando a barra de rolagem */
+        .lista-logs::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .lista-logs::-webkit-scrollbar-thumb {
+            background-color: var(--border);
+            border-radius: 4px;
+        }
+
+        /* Item do Log */
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border-left: 4px solid transparent;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .log-entrada {
+            border-left-color: var(--accent-green);
+        }
+
+        .log-saida {
+            border-left-color: var(--accent-red);
+        }
+
+        .log-info div {
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .log-info small {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .log-valor {
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 0.95rem;
+        }
+
+        .cor-verde {
+            color: var(--accent-green);
+        }
+
+        .cor-vermelha {
+            color: var(--accent-red);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <div class="painel-controle">
+            <div class="header">
+                <h1>Nexus Bank</h1>
+                <p>Sistema Financeiro Ilimitado</p>
+            </div>
+
+            <div class="card-saldo">
+                <span>Saldo Disponível</span>
+                <strong id="displaySaldo">R$ 0,00</strong>
+            </div>
+
+            <div class="input-area">
+                <input type="number" id="valorInput" placeholder="0.00">
+            </div>
+
+            <div class="botoes-grid">
+                <button class="btn-add" onclick="operacao('deposito')">DEPOSITAR</button>
+                <button class="btn-sub" onclick="operacao('saque')">SACAR</button>
+            </div>
+
+            <div id="feedback"></div>
+        </div>
+
+        <div class="painel-log">
+            <h3>Extrato Recente</h3>
+            <div class="lista-logs" id="listaLogs">
+                <div style="text-align: center; color: var(--text-muted); padding-top: 50px; font-style: italic;">
+                    Nenhuma movimentação.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Variáveis Globais
+        let saldoAtual = 0;
+        const displaySaldo = document.getElementById('displaySaldo');
+        const input = document.getElementById('valorInput');
+        const feedback = document.getElementById('feedback');
+        const listaLogs = document.getElementById('listaLogs');
+
+        // Formata dinheiro para o padrão Brasil (R$ 1.000,00)
+        const formatarBRL = (valor) => {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Função Principal de Operação
+        function operacao(tipo) {
+            let valor = parseFloat(input.value);
+
+            // Validação simples
+            if (isNaN(valor) || valor <= 0) {
+                mostrarFeedback("⚠️ Insira um valor válido maior que zero.", "#fbbf24"); // Amarelo
+                return;
+            }
+
+            let valorFinal = 0;
+            let taxa = 0;
+            let taxaPercentual = "";
+
+            if (tipo === 'deposito') {
+                // Depósito: Cobre 5% -> Adiciona o restante
+                taxa = valor * 0.05;
+                valorFinal = valor - taxa;
+                saldoAtual += valorFinal;
+                taxaPercentual = "5%";
+
+                adicionarLog("Depósito", valor, taxa, valorFinal, "entrada");
+                mostrarFeedback(`✅ Depósito realizado! Taxa de ${formatarBRL(taxa)}.`, "#10b981");
+
+            } else {
+                // Saque: Cobre 10% -> Subtrai o total (Valor + Taxa)
+                // OBS: SEM IF DE SALDO (Permite Negativo)
+                taxa = valor * 0.10;
+                let totalDesconto = valor + taxa;
+                saldoAtual -= totalDesconto;
+                valorFinal = totalDesconto; // Para mostrar no log quanto saiu
+                taxaPercentual = "10%";
+
+                adicionarLog("Saque", valor, taxa, totalDesconto, "saida");
+                mostrarFeedback(`🔻 Saque realizado! Taxa de ${formatarBRL(taxa)}.`, "#ef4444");
+            }
+
+            atualizarDisplay();
+            input.value = ""; // Limpa input
+            input.focus(); // Devolve o foco pro input
+        }
+
+        function atualizarDisplay() {
+            displaySaldo.innerText = formatarBRL(saldoAtual);
+
+            // Muda a cor do texto do cartão dependendo se tá positivo ou negativo
+            if (saldoAtual < 0) {
+                displaySaldo.style.color = "#ffcccc"; // Um tom avermelhado claro
+            } else {
+                displaySaldo.style.color = "#ffffff";
+            }
+        }
+
+        function mostrarFeedback(msg, cor) {
+            feedback.innerText = msg;
+            feedback.style.color = cor;
+            setTimeout(() => {
+                feedback.innerText = "";
+            }, 4000);
+        }
+
+        function adicionarLog(tipo, valorBruto, taxa, valorLiquido, classeCss) {
+            // Remove a mensagem de "vazio" na primeira vez
+            if (listaLogs.innerText.includes("Nenhuma movimentação")) {
+                listaLogs.innerHTML = "";
+            }
+
+            const agora = new Date();
+            const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const item = document.createElement('div');
+            item.className = `log-item log-${classeCss}`; // log-entrada ou log-saida
+
+            // Símbolo e cor do valor final
+            const sinal = classeCss === 'entrada' ? '+' : '-';
+            const corValor = classeCss === 'entrada' ? 'cor-verde' : 'cor-vermelha';
+
+            item.innerHTML = `
+                <div class="log-info">
+                    <div>${tipo}</div>
+                    <small>${hora} • Taxa: ${formatarBRL(taxa)}</small>
+                </div>
+                <div class="log-valor ${corValor}">
+                    ${sinal}${formatarBRL(valorLiquido)}
+                </div>
+            `;
+
+            // Adiciona no topo da lista (prepend)
+            listaLogs.prepend(item);
+        }
+    </script>
+</body>
+
+</html>
